@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <h1>Order Management</h1>
+{% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+        <p style="color: green;">{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+    <h2>Create New Order</h2>
+
+    <form method="POST">
+
+        <label>Select Customer</label>
+        <select name="customer_id" required>
+            {% for customer in customers %}
+                <option value="{{ customer.customer_id }}">
+                    {{ customer.customer_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Select Product</label>
+        <select name="product_id" required>
+            {% for product in products %}
+                <option value="{{ product.product_id }}">
+                    {{ product.product_name }} - ₹{{ product.selling_price }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Quantity</label>
+        <input type="number" name="quantity" min="1" required>
+
+        <br><br>
+
+        <button type="submit">Create Order</button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+</body>
+</html>

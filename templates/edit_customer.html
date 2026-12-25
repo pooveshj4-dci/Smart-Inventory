@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Customer</title>
+</head>
+<body>
+
+    <h1>Edit Customer</h1>
+
+    <form method="POST">
+
+        <label>Customer Name:</label><br>
+        <input type="text" name="customer_name"
+               value="{{ customer.customer_name }}" required>
+        <br><br>
+
+        <label>Email:</label><br>
+        <input type="email" name="email"
+               value="{{ customer.email or '' }}">
+        <br><br>
+
+        <label>Phone:</label><br>
+        <input type="text" name="phone"
+               value="{{ customer.phone or '' }}">
+        <br><br>
+
+        <label>Address:</label><br>
+        <textarea name="address">{{ customer.address or '' }}</textarea>
+        <br><br>
+
+        <button type="submit">Update Customer</button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('customers') }}">Back to Customers</a>
+
+</body>
+</html>
