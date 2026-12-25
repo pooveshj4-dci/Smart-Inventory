@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Inventory Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>SmartStock</h2>
+
+        <nav>
+            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="#">Products</a>
+            <a href="#">Categories</a>
+            <a href="#">Suppliers</a>
+            <a href="#">Customers</a>
+            <a href="#">Orders</a>
+            <a href="#">Reports</a>
+        </nav>
+
+        <a href="/logout" class="logout">Logout</a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Dashboard</h2>
+                <p>Welcome back, {{ session["full_name"] }}</p>
+            </div>
+
+            <div class="profile">
+                {{ session["role"]|upper }}
+            </div>
+        </header>
+
+        <section class="cards">
+
+            <div class="card">
+                <h3>Total Products</h3>
+                <h1>0</h1>
+            </div>
+
+            <div class="card">
+                <h3>Total Suppliers</h3>
+                <h1>0</h1>
+            </div>
+
+            <div class="card">
+                <h3>Total Customers</h3>
+                <h1>0</h1>
+            </div>
+
+            <div class="card">
+                <h3>Total Orders</h3>
+                <h1>0</h1>
+            </div>
+
+        </section>
+
+        <section class="chart-section">
+
+            <h2>Inventory Overview</h2>
+
+            <canvas id="inventoryChart"></canvas>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
