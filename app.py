@@ -112,7 +112,44 @@ def dashboard():
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    return render_template("dashboard.html")
+    connection = get_db_connection()
+
+    if not connection:
+        return "Database Connection Failed!"
+
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        query = """
+            SELECT
+                product_id,
+                product_name,
+                sku,
+                stock_quantity,
+                minimum_stock
+            FROM products
+            WHERE stock_quantity <= minimum_stock
+            ORDER BY stock_quantity ASC
+        """
+
+        cursor.execute(query)
+        low_stock_products = cursor.fetchall()
+
+        low_stock_count = len(low_stock_products)
+
+        return render_template(
+            "dashboard.html",
+            low_stock_products=low_stock_products,
+            low_stock_count=low_stock_count
+        )
+
+    except Exception as error:
+        print("Dashboard Error:", error)
+        return "Unable to load dashboard."
+
+    finally:
+        cursor.close()
+        connection.close()
 
 
 @app.route("/logout")
@@ -281,5 +318,45 @@ def edit_product(product_id):
     finally:
         cursor.close()
         connection.close()
+@app.route("/delete_product/<int:product_id>", methods=["POST"])
+def delete_product(product_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+
+    if not connection:
+        flash("Database connection failed!", "danger")
+        return redirect(url_for("products"))
+
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute(
+            "DELETE FROM products WHERE product_id = %s",
+            (product_id,)
+        )
+
+        connection.commit()
+
+        if cursor.rowcount > 0:
+            flash("Product deleted successfully!", "success")
+        else:
+            flash("Product not found!", "danger")
+
+    except Exception as error:
+        connection.rollback()
+        print("Delete Product Error:", error)
+        flash(
+            "Unable to delete product. It may be linked to an existing order.",
+            "danger"
+        )
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    return redirect(url_for("products"))
 if __name__ == "__main__":
     app.run(debug=True)

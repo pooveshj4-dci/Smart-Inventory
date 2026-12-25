@@ -135,3 +135,62 @@ body {
         padding: 18px;
     }
 }
+/* Dashboard Card Improvements */
+
+.cards {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.card {
+    border: 1px solid #e2e8f0;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Section Headings */
+
+.chart-section h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+    color: #172554;
+}
+
+/* Low Stock Table */
+
+.chart-section table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.chart-section th,
+.chart-section td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.chart-section th {
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 14px;
+}
+
+.chart-section td {
+    font-size: 14px;
+}
+
+.chart-section tr:hover {
+    background: #f8fafc;
+}
+
+/* Responsive Table */
+
+.chart-section {
+    overflow-x: auto;
+    max-width: 100%;    
+}
