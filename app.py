@@ -151,6 +151,7 @@ def dashboard():
         cursor.close()
         connection.close()
 
+
 @app.route("/orders", methods=["GET", "POST"])
 def orders():
 
@@ -175,9 +176,13 @@ def orders():
             connection.start_transaction()
 
             cursor.execute(
-                "SELECT selling_price, stock_quantity FROM products WHERE product_id = %s FOR UPDATE",
+                """SELECT selling_price, stock_quantity
+                   FROM products
+                   WHERE product_id = %s
+                   FOR UPDATE""",
                 (product_id,)
             )
+
             product = cursor.fetchone()
 
             if not product:
@@ -190,8 +195,8 @@ def orders():
 
             cursor.execute(
                 """INSERT INTO orders
-                (customer_id, user_id, total_amount)
-                VALUES (%s, %s, %s)""",
+                   (customer_id, user_id, total_amount)
+                   VALUES (%s, %s, %s)""",
                 (customer_id, session["user_id"], subtotal)
             )
 
@@ -199,16 +204,16 @@ def orders():
 
             cursor.execute(
                 """INSERT INTO order_items
-                (order_id, product_id, quantity, unit_price, subtotal)
-                VALUES (%s, %s, %s, %s, %s)""",
+                   (order_id, product_id, quantity, unit_price, subtotal)
+                   VALUES (%s, %s, %s, %s, %s)""",
                 (order_id, product_id, quantity,
                  product["selling_price"], subtotal)
             )
 
             cursor.execute(
                 """UPDATE products
-                SET stock_quantity = stock_quantity - %s
-                WHERE product_id = %s""",
+                   SET stock_quantity = stock_quantity - %s
+                   WHERE product_id = %s""",
                 (quantity, product_id)
             )
 
@@ -216,16 +221,39 @@ def orders():
             flash("Order created successfully!")
             return redirect(url_for("orders"))
 
-        cursor.execute("SELECT * FROM customers ORDER BY customer_name")
+        # Load customers
+        cursor.execute(
+            "SELECT * FROM customers ORDER BY customer_name"
+        )
         customers = cursor.fetchall()
 
-        cursor.execute("SELECT * FROM products ORDER BY product_name")
+        # Load products
+        cursor.execute(
+            "SELECT * FROM products ORDER BY product_name"
+        )
         products = cursor.fetchall()
+
+        # Load order history
+        cursor.execute("""
+            SELECT
+                o.order_id,
+                c.customer_name,
+                o.order_date,
+                o.total_amount,
+                o.order_status
+            FROM orders o
+            LEFT JOIN customers c
+                ON o.customer_id = c.customer_id
+            ORDER BY o.order_id DESC
+        """)
+
+        order_history = cursor.fetchall()
 
         return render_template(
             "orders.html",
             customers=customers,
-            products=products
+            products=products,
+            order_history=order_history
         )
 
     except Exception as error:
@@ -239,6 +267,68 @@ def orders():
 
     return redirect(url_for("orders"))
 
+@app.route("/order/<int:order_id>")
+def view_order(order_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+
+    if not connection:
+        flash("Database connection failed!")
+        return redirect(url_for("orders"))
+
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        cursor.execute("""
+            SELECT
+                o.order_id,
+                o.order_date,
+                o.total_amount,
+                o.order_status,
+                c.customer_name
+            FROM orders o
+            LEFT JOIN customers c
+                ON o.customer_id = c.customer_id
+            WHERE o.order_id = %s
+        """, (order_id,))
+
+        order = cursor.fetchone()
+
+        if not order:
+            flash("Order not found!")
+            return redirect(url_for("orders"))
+
+        cursor.execute("""
+            SELECT
+                p.product_name,
+                oi.quantity,
+                oi.unit_price,
+                oi.subtotal
+            FROM order_items oi
+            JOIN products p
+                ON oi.product_id = p.product_id
+            WHERE oi.order_id = %s
+        """, (order_id,))
+
+        items = cursor.fetchall()
+
+        return render_template(
+            "order_details.html",
+            order=order,
+            items=items
+        )
+
+    except Exception as error:
+        print("Order Details Error:", error)
+        flash("Unable to load order details!")
+        return redirect(url_for("orders"))
+
+    finally:
+        cursor.close()
+        connection.close()
 
 @app.route("/logout")
 def logout():
