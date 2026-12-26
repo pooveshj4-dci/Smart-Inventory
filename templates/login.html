@@ -3,35 +3,245 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Login</title>
+    <title>User Login - Smart Inventory System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        @keyframes bgShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes sheenSweep {
+            0% { transform: translateX(-140%) skewX(-20deg); }
+            60%, 100% { transform: translateX(260%) skewX(-20deg); }
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 50%, #c8d8e8 100%);
+            background-size: 200% 200%;
+            animation: bgShift 14s ease-in-out infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #102a43;
+        }
+
+        .auth-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 34px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(16, 42, 67, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            animation: cardEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        h2 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #0b4f6c;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #486581;
+            margin-bottom: 22px;
+        }
+
+        .flash-messages {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .flash-msg {
+            background: #fff4e5;
+            color: #8a3b08;
+            border-left: 4px solid #d97706;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #243b53;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 1rem;
+            color: #102a43;
+            background: #f8fafc;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: #01baef;
+            box-shadow: 0 0 0 4px rgba(1, 186, 239, 0.16);
+        }
+
+        .btn-submit {
+            position: relative;
+            overflow: hidden;
+            margin-top: 8px;
+            width: 100%;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #0b4f6c 0%, #01baef 100%);
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            box-shadow: 0 10px 20px rgba(1, 186, 239, 0.25);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+        }
+
+        .btn-submit::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.28);
+            transform: translateX(-140%) skewX(-20deg);
+            animation: sheenSweep 4.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 24px rgba(1, 186, 239, 0.36);
+            background: linear-gradient(135deg, #083d54 0%, #00a3d1 100%);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        .auth-footer {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 0.94rem;
+            color: #486581;
+        }
+
+        .auth-footer a {
+            color: #0b4f6c;
+            font-weight: 600;
+            text-decoration: none;
+            margin-left: 4px;
+        }
+
+        .auth-footer a:hover {
+            color: #01baef;
+            text-decoration: underline;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body, .auth-card, .btn-submit::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 30px 22px;
+                border-radius: 16px;
+            }
+            h2 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
 </head>
 <body>
 
-    <h2>User Login</h2>
+    <main class="auth-card">
+        <h2>User Login</h2>
+        <p class="auth-subtitle">Sign in to manage your inventory and orders.</p>
 
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages" role="alert">
+                    {% for message in messages %}
+                        <p class="flash-msg">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
 
-    <form method="POST">
+        <form method="POST" class="auth-form">
+            <div class="input-group">
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" placeholder="name@example.com" autocomplete="email" required>
+            </div>
 
-        <label>Email:</label>
-        <input type="email" name="email" required>
-        <br><br>
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+            </div>
 
-        <label>Password:</label>
-        <input type="password" name="password" required>
-        <br><br>
+            <button type="submit" class="btn-submit">Login</button>
+        </form>
 
-        <button type="submit">Login</button>
-
-    </form>
-
-    <p>Don't have an account?
-        <a href="{{ url_for('register') }}">Register</a>
-    </p>
+        <p class="auth-footer">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Register</a>
+        </p>
+    </main>
 
 </body>
 </html>

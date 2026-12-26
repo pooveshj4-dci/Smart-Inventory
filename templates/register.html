@@ -3,35 +3,526 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Registration</title>
+    <title>Inventory Reports - Smart Inventory System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-dark: #0b4f6c;
+            --primary-accent: #01baef;
+            --bg-light: #f0f4f8;
+            --bg-mid: #d9e2ec;
+            --bg-deep: #c4d7e8;
+            --surface: rgba(255, 255, 255, 0.94);
+            --text-main: #102a43;
+            --text-muted: #486581;
+            --border-soft: #cbd5e1;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        @keyframes bgFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes orbFloatA {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(38px, -28px) scale(1.08); }
+        }
+
+        @keyframes orbFloatB {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-34px, 32px) scale(1.06); }
+        }
+
+        @keyframes cardReveal {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes sheenSweep {
+            0% { transform: translateX(-145%) skewX(-22deg); }
+            55%, 100% { transform: translateX(275%) skewX(-22deg); }
+        }
+
+        body {
+            position: relative;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, var(--bg-light) 0%, var(--bg-mid) 52%, var(--bg-deep) 100%);
+            background-size: 220% 220%;
+            animation: bgFlow 15s ease-in-out infinite;
+            min-height: 100vh;
+            padding: 32px 18px;
+            color: var(--text-main);
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            width: 340px;
+            height: 340px;
+            top: -80px;
+            left: -70px;
+            background: rgba(1, 186, 239, 0.22);
+            animation: orbFloatA 12s ease-in-out infinite;
+        }
+
+        body::after {
+            width: 380px;
+            height: 380px;
+            bottom: -110px;
+            right: -80px;
+            background: rgba(11, 79, 108, 0.18);
+            animation: orbFloatB 14s ease-in-out infinite;
+        }
+
+        .main-content {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            animation: cardReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .page-header {
+            position: relative;
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 28px 32px;
+            border-radius: 22px;
+            box-shadow:
+                0 20px 44px rgba(16, 42, 67, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 28px;
+            right: 28px;
+            height: 4px;
+            border-radius: 0 0 999px 999px;
+            background: linear-gradient(90deg, var(--primary-dark), var(--primary-accent));
+        }
+
+        h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #0284c7 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .back-link {
+            position: relative;
+            overflow: hidden;
+            color: var(--primary-dark);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 999px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .back-link::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+            transform: translateX(-145%) skewX(-22deg);
+            animation: sheenSweep 4.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .back-link:hover {
+            background: #e0f2fe;
+            color: #0369a1;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(1, 186, 239, 0.18);
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            position: relative;
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 24px 26px;
+            border-radius: 20px;
+            box-shadow:
+                0 16px 36px rgba(16, 42, 67, 0.09),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            animation: cardReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .card:nth-child(2) { animation-delay: 0.06s; }
+        .card:nth-child(3) { animation-delay: 0.12s; }
+        .card:nth-child(4) { animation-delay: 0.18s; }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(1, 186, 239, 0.45);
+            box-shadow:
+                0 22px 46px rgba(16, 42, 67, 0.14),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        .card h3 {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .card h1 {
+            font-size: 2rem;
+            margin-top: 12px;
+        }
+
+        .card.alert-card h1 {
+            background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .chart-section {
+            position: relative;
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 28px 30px;
+            border-radius: 22px;
+            box-shadow:
+                0 20px 44px rgba(16, 42, 67, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .chart-section:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 24px 50px rgba(16, 42, 67, 0.13),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        .chart-section h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #172554;
+            margin-bottom: 18px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 440px;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.93rem;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e40af;
+            font-weight: 600;
+            font-size: 0.86rem;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-transform: capitalize;
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .badge.pending {
+            background: #fff4e5;
+            color: #b45309;
+        }
+
+        .badge.completed {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .badge.cancelled {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 860px;
+            height: 360px;
+            margin-top: 8px;
+        }
+
+        .empty-state {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            padding: 8px 0;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body,
+            body::before,
+            body::after,
+            .main-content,
+            .page-header,
+            .back-link::after,
+            .card,
+            .chart-section,
+            tbody tr {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 22px 18px;
+            }
+
+            .chart-section,
+            .card {
+                padding: 20px 18px;
+                border-radius: 18px;
+            }
+
+            h1 {
+                font-size: 1.55rem;
+            }
+
+            .chart-wrapper {
+                height: 290px;
+            }
+        }
+    </style>
 </head>
 <body>
 
-    <h2>Create Account</h2>
+<div class="main-content">
 
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
+    <header class="page-header">
+        <h1>Inventory Reports</h1>
+        <a class="back-link" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </header>
 
-    <form method="POST">
+    <section class="cards">
+        <div class="card">
+            <h3>Completed Orders</h3>
+            <h1>{{ sales_data.total_orders }}</h1>
+        </div>
 
-        <label>Full Name:</label>
-        <input type="text" name="full_name" required>
-        <br><br>
+        <div class="card">
+            <h3>Total Sales</h3>
+            <h1>₹{{ sales_data.total_sales }}</h1>
+        </div>
 
-        <label>Email:</label>
-        <input type="email" name="email" required>
-        <br><br>
+        <div class="card">
+            <h3>Total Products</h3>
+            <h1>{{ product_data.total_products }}</h1>
+        </div>
 
-        <label>Password:</label>
-        <input type="password" name="password" required minlength="8">
-        <br><br>
+        <div class="card {% if low_stock_data.low_stock_count > 0 %}alert-card{% endif %}">
+            <h3>Low Stock Products</h3>
+            <h1>{{ low_stock_data.low_stock_count }}</h1>
+        </div>
+    </section>
 
-        <button type="submit">Register</button>
+    <section class="chart-section">
+        <h2>Order Status Summary</h2>
 
-    </form>
+        {% if status_data %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order Status</th>
+                        <th>Number of Orders</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in status_data %}
+                    <tr>
+                        <td>
+                            <span class="badge {{ item.order_status|lower }}">{{ item.order_status }}</span>
+                        </td>
+                        <td>{{ item.order_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-state">No orders available.</p>
+        {% endif %}
+    </section>
+
+    <section class="chart-section">
+        <h2>Monthly Sales Analytics</h2>
+
+        {% if monthly_sales %}
+        <div class="chart-wrapper">
+            <canvas id="salesChart"></canvas>
+        </div>
+        {% else %}
+        <p class="empty-state">No completed sales available for the chart.</p>
+        {% endif %}
+    </section>
+
+</div>
+
+<script id="sales-data" type="application/json">
+    {{ monthly_sales | tojson }}
+</script>
+
+<script>
+    const salesData = JSON.parse(
+        document.getElementById("sales-data").textContent
+    );
+
+    const labels = salesData.map(item => item.month);
+    const values = salesData.map(item => Number(item.monthly_sales));
+
+    const ctx = document.getElementById("salesChart");
+
+    if (ctx && salesData.length > 0) {
+        const chartCtx = ctx.getContext("2d");
+        const barGradient = chartCtx.createLinearGradient(0, 0, 0, 360);
+        barGradient.addColorStop(0, "#01baef");
+        barGradient.addColorStop(1, "#0b4f6c");
+
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Monthly Sales (₹)",
+                    data: values,
+                    backgroundColor: barGradient,
+                    borderColor: "#0b4f6c",
+                    borderWidth: 1,
+                    borderRadius: 10,
+                    maxBarThickness: 56
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 900,
+                    easing: "easeOutQuart"
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            font: { family: "Poppins", weight: "600" },
+                            color: "#102a43"
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            font: { family: "Poppins" },
+                            color: "#486581"
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: "rgba(203, 213, 225, 0.5)" },
+                        ticks: {
+                            font: { family: "Poppins" },
+                            color: "#486581"
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
 
 </body>
 </html>

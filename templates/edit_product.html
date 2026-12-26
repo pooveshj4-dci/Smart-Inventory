@@ -1,53 +1,346 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Edit Product</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Product - Smart Inventory System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        @keyframes bgShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes sheenSweep {
+            0% { transform: translateX(-140%) skewX(-20deg); }
+            60%, 100% { transform: translateX(260%) skewX(-20deg); }
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 50%, #c8d8e8 100%);
+            background-size: 200% 200%;
+            animation: bgShift 14s ease-in-out infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 16px;
+            color: #102a43;
+        }
+
+        .form-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 620px;
+            padding: 38px 34px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(16, 42, 67, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            animation: cardEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #0b4f6c;
+        }
+
+        .back-link {
+            color: #0b4f6c;
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: #eff6ff;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .back-link:hover {
+            background: #dbeafe;
+            color: #01baef;
+            transform: translateY(-1px);
+        }
+
+        .subtitle {
+            font-size: 0.94rem;
+            color: #486581;
+            margin-bottom: 22px;
+        }
+
+        .flash-messages {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .flash-msg {
+            background: #fff4e5;
+            color: #8a3b08;
+            border-left: 4px solid #d97706;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .flash-msg.success {
+            background: #ecfdf5;
+            color: #065f46;
+            border-left-color: #10b981;
+        }
+
+        .flash-msg.error,
+        .flash-msg.danger {
+            background: #fef2f2;
+            color: #991b1b;
+            border-left-color: #ef4444;
+        }
+
+        .product-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #243b53;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.98rem;
+            color: #102a43;
+            background: #f8fafc;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: #01baef;
+            box-shadow: 0 0 0 4px rgba(1, 186, 239, 0.16);
+        }
+
+        .btn-submit {
+            position: relative;
+            overflow: hidden;
+            margin-top: 8px;
+            width: 100%;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #0b4f6c 0%, #01baef 100%);
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            box-shadow: 0 10px 20px rgba(1, 186, 239, 0.25);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+        }
+
+        .btn-submit::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.28);
+            transform: translateX(-140%) skewX(-20deg);
+            animation: sheenSweep 4.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 24px rgba(1, 186, 239, 0.36);
+            background: linear-gradient(135deg, #083d54 0%, #00a3d1 100%);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body, .form-card, .btn-submit::after, .back-link {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        @media (max-width: 580px) {
+            .form-card {
+                padding: 28px 20px;
+                border-radius: 16px;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
 
-    <h1>Edit Product</h1>
+    <main class="form-card">
+        <div class="card-header">
+            <h1>Edit Product</h1>
+            <a class="back-link" href="{{ url_for('products') }}">Back to Products</a>
+        </div>
+        <p class="subtitle">Update product pricing, SKU, and stock thresholds below.</p>
 
-    <form method="POST">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages" role="alert">
+                    {% for category, message in messages %}
+                        <p class="flash-msg {{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
 
-        <label>Product Name:</label>
-        <input type="text" name="product_name"
-               value="{{ product.product_name }}" required>
-        <br><br>
+        <form method="POST" class="product-form">
+            <div class="form-grid">
+                <div class="input-group">
+                    <label for="product_name">Product Name</label>
+                    <input
+                        id="product_name"
+                        type="text"
+                        name="product_name"
+                        value="{{ product.product_name }}"
+                        required
+                    >
+                </div>
 
-        <label>SKU:</label>
-        <input type="text" name="sku"
-               value="{{ product.sku }}" required>
-        <br><br>
+                <div class="input-group">
+                    <label for="sku">SKU</label>
+                    <input
+                        id="sku"
+                        type="text"
+                        name="sku"
+                        value="{{ product.sku }}"
+                        required
+                    >
+                </div>
+            </div>
 
-        <label>Purchase Price:</label>
-        <input type="number" name="purchase_price"
-               step="0.01" min="0"
-               value="{{ product.purchase_price }}" required>
-        <br><br>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label for="purchase_price">Purchase Price</label>
+                    <input
+                        id="purchase_price"
+                        type="number"
+                        name="purchase_price"
+                        step="0.01"
+                        min="0"
+                        value="{{ product.purchase_price }}"
+                        required
+                    >
+                </div>
 
-        <label>Selling Price:</label>
-        <input type="number" name="selling_price"
-               step="0.01" min="0"
-               value="{{ product.selling_price }}" required>
-        <br><br>
+                <div class="input-group">
+                    <label for="selling_price">Selling Price</label>
+                    <input
+                        id="selling_price"
+                        type="number"
+                        name="selling_price"
+                        step="0.01"
+                        min="0"
+                        value="{{ product.selling_price }}"
+                        required
+                    >
+                </div>
+            </div>
 
-        <label>Stock Quantity:</label>
-        <input type="number" name="stock_quantity"
-               min="0"
-               value="{{ product.stock_quantity }}" required>
-        <br><br>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label for="stock_quantity">Stock Quantity</label>
+                    <input
+                        id="stock_quantity"
+                        type="number"
+                        name="stock_quantity"
+                        min="0"
+                        value="{{ product.stock_quantity }}"
+                        required
+                    >
+                </div>
 
-        <label>Minimum Stock:</label>
-        <input type="number" name="minimum_stock"
-               min="0"
-               value="{{ product.minimum_stock }}" required>
-        <br><br>
+                <div class="input-group">
+                    <label for="minimum_stock">Minimum Stock</label>
+                    <input
+                        id="minimum_stock"
+                        type="number"
+                        name="minimum_stock"
+                        min="0"
+                        value="{{ product.minimum_stock }}"
+                        required
+                    >
+                </div>
+            </div>
 
-        <button type="submit">Update Product</button>
-
-    </form>
+            <button type="submit" class="btn-submit">Update Product</button>
+        </form>
+    </main>
 
 </body>
 </html>

@@ -1,84 +1,513 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Order Details</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details - Smart Inventory System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-dark: #0b4f6c;
+            --primary-accent: #01baef;
+            --bg-light: #f0f4f8;
+            --bg-mid: #d9e2ec;
+            --bg-deep: #c4d7e8;
+            --surface: rgba(255, 255, 255, 0.94);
+            --text-main: #102a43;
+            --text-muted: #486581;
+            --border-soft: #cbd5e1;
+            --focus-ring: rgba(1, 186, 239, 0.2);
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        @keyframes bgFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes orbFloatA {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(38px, -28px) scale(1.08); }
+        }
+
+        @keyframes orbFloatB {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-34px, 32px) scale(1.06); }
+        }
+
+        @keyframes cardReveal {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes sheenSweep {
+            0% { transform: translateX(-145%) skewX(-22deg); }
+            55%, 100% { transform: translateX(275%) skewX(-22deg); }
+        }
+
+        body {
+            position: relative;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, var(--bg-light) 0%, var(--bg-mid) 52%, var(--bg-deep) 100%);
+            background-size: 220% 220%;
+            animation: bgFlow 15s ease-in-out infinite;
+            min-height: 100vh;
+            padding: 32px 18px;
+            color: var(--text-main);
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            width: 340px;
+            height: 340px;
+            top: -80px;
+            left: -70px;
+            background: rgba(1, 186, 239, 0.22);
+            animation: orbFloatA 12s ease-in-out infinite;
+        }
+
+        body::after {
+            width: 380px;
+            height: 380px;
+            bottom: -110px;
+            right: -80px;
+            background: rgba(11, 79, 108, 0.18);
+            animation: orbFloatB 14s ease-in-out infinite;
+        }
+
+        .page-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1060px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            animation: cardReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .card {
+            position: relative;
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 28px 32px;
+            border-radius: 22px;
+            box-shadow:
+                0 20px 44px rgba(16, 42, 67, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 24px 50px rgba(16, 42, 67, 0.13),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding-top: 32px;
+        }
+
+        .page-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 28px;
+            right: 28px;
+            height: 4px;
+            border-radius: 0 0 999px 999px;
+            background: linear-gradient(90deg, var(--primary-dark), var(--primary-accent));
+        }
+
+        h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #0284c7 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .back-link {
+            color: var(--primary-dark);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 9px 18px;
+            border-radius: 999px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .back-link:hover {
+            background: #e0f2fe;
+            color: #0369a1;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(1, 186, 239, 0.16);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #172554;
+            margin-bottom: 16px;
+        }
+
+        h3 {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 14px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 16px;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .info-box:hover {
+            border-color: #93c5fd;
+            transform: translateY(-2px);
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .info-value {
+            margin-top: 4px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .total-value {
+            color: var(--primary-dark);
+            font-size: 1.22rem;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .badge.pending {
+            background: #fff4e5;
+            color: #b45309;
+        }
+
+        .badge.completed {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .badge.cancelled {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .status-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-form label {
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: #243b53;
+        }
+
+        select {
+            padding: 11px 16px;
+            border: 1.5px solid var(--border-soft);
+            border-radius: 12px;
+            font-size: 0.96rem;
+            color: var(--text-main);
+            background: #f8fafc;
+            min-width: 190px;
+            transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+        }
+
+        select:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 4px var(--focus-ring);
+        }
+
+        .btn-submit {
+            position: relative;
+            overflow: hidden;
+            padding: 11px 26px;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-accent) 100%);
+            color: #ffffff;
+            font-size: 0.96rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            box-shadow: 0 10px 22px rgba(1, 186, 239, 0.26);
+            transition: transform 0.24s ease, box-shadow 0.24s ease, filter 0.24s ease;
+        }
+
+        .btn-submit::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 48%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+            transform: translateX(-145%) skewX(-22deg);
+            animation: sheenSweep 4.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 28px rgba(1, 186, 239, 0.38);
+            filter: brightness(1.04);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0) scale(0.985);
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.93rem;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e40af;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .empty-state {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            padding: 12px 0;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body,
+            body::before,
+            body::after,
+            .page-container,
+            .card,
+            .info-box,
+            .back-link,
+            .btn-submit,
+            .btn-submit::after,
+            tbody tr {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .card {
+                padding: 22px 18px;
+                border-radius: 18px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding-top: 26px;
+            }
+
+            h1 {
+                font-size: 1.55rem;
+            }
+
+            .status-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            select,
+            .btn-submit {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 <body>
 
-    <h1>Order Details</h1>
+    <div class="page-container">
+        <header class="card page-header">
+            <h1>Order Details</h1>
+            <a class="back-link" href="{{ url_for('orders') }}">Back to Order History</a>
+        </header>
 
-    <h2>Order Information</h2>
+        <section class="card">
+            <h2>Order Information</h2>
 
-    <p><strong>Order ID:</strong> {{ order.order_id }}</p>
-    <p><strong>Customer:</strong> {{ order.customer_name or "Unknown Customer" }}</p>
-    <p><strong>Order Date:</strong> {{ order.order_date }}</p>
-    <p><strong>Status:</strong> {{ order.order_status }}</p>
+            <div class="info-grid">
+                <div class="info-box">
+                    <div class="info-label">Order ID</div>
+                    <div class="info-value">{{ order.order_id }}</div>
+                </div>
 
-<h3>Update Order Status</h3>
+                <div class="info-box">
+                    <div class="info-label">Customer</div>
+                    <div class="info-value">{{ order.customer_name or "Unknown Customer" }}</div>
+                </div>
 
-<form method="POST"
-      action="{{ url_for('update_order_status', order_id=order.order_id) }}">
+                <div class="info-box">
+                    <div class="info-label">Order Date</div>
+                    <div class="info-value">{{ order.order_date }}</div>
+                </div>
 
-    <label>Select New Status:</label>
+                <div class="info-box">
+                    <div class="info-label">Status</div>
+                    <div class="info-value">
+                        <span class="badge {{ order.order_status|lower }}">{{ order.order_status }}</span>
+                    </div>
+                </div>
 
-    <select name="order_status" required>
-        <option value="pending"
-            {% if order.order_status == 'pending' %}selected{% endif %}>
-            Pending
-        </option>
+                <div class="info-box">
+                    <div class="info-label">Total Amount</div>
+                    <div class="info-value total-value">₹{{ order.total_amount }}</div>
+                </div>
+            </div>
+        </section>
 
-        <option value="completed"
-            {% if order.order_status == 'completed' %}selected{% endif %}>
-            Completed
-        </option>
+        <section class="card">
+            <h3>Update Order Status</h3>
 
-        <option value="cancelled"
-            {% if order.order_status == 'cancelled' %}selected{% endif %}>
-            Cancelled
-        </option>
-    </select>
+            <form method="POST" action="{{ url_for('update_order_status', order_id=order.order_id) }}" class="status-form">
+                <label for="order_status">Select New Status:</label>
 
-    <button type="submit">Update Status</button>
+                <select id="order_status" name="order_status" required>
+                    <option value="pending" {% if order.order_status == 'pending' %}selected{% endif %}>
+                        Pending
+                    </option>
+                    <option value="completed" {% if order.order_status == 'completed' %}selected{% endif %}>
+                        Completed
+                    </option>
+                    <option value="cancelled" {% if order.order_status == 'cancelled' %}selected{% endif %}>
+                        Cancelled
+                    </option>
+                </select>
 
-</form>
-    <p><strong>Total Amount:</strong> ₹{{ order.total_amount }}</p>
+                <button type="submit" class="btn-submit">Update Status</button>
+            </form>
+        </section>
 
-    <hr>
+        <section class="card">
+            <h2>Products in This Order</h2>
 
-    <h2>Products in This Order</h2>
-
-    {% if items %}
-    <table border="1" cellpadding="10">
-        <thead>
-            <tr>
-                <th>Product Name</th>
-                <th>Quantity</th>
-                <th>Unit Price</th>
-                <th>Subtotal</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            {% for item in items %}
-            <tr>
-                <td>{{ item.product_name }}</td>
-                <td>{{ item.quantity }}</td>
-                <td>₹{{ item.unit_price }}</td>
-                <td>₹{{ item.subtotal }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p>No products found in this order.</p>
-    {% endif %}
-
-    <br>
-
-    <a href="{{ url_for('orders') }}">Back to Order History</a>
+            {% if items %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.product_name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₹{{ item.unit_price }}</td>
+                            <td>₹{{ item.subtotal }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-state">No products found in this order.</p>
+            {% endif %}
+        </section>
+    </div>
 
 </body>
 </html>
