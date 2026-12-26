@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Inventory Reports</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="main-content">
+
+    <h1>Inventory Reports</h1>
+
+    <section class="cards">
+
+        <div class="card">
+            <h3>Completed Orders</h3>
+            <h1>{{ sales_data.total_orders }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>Total Sales</h3>
+            <h1>₹{{ sales_data.total_sales }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>Total Products</h3>
+            <h1>{{ product_data.total_products }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>Low Stock Products</h3>
+            <h1>{{ low_stock_data.low_stock_count }}</h1>
+        </div>
+
+    </section>
+
+    <section class="chart-section">
+
+        <h2>Order Status Summary</h2>
+
+        {% if status_data %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Order Status</th>
+                    <th>Number of Orders</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in status_data %}
+                <tr>
+                    <td>{{ item.order_status }}</td>
+                    <td>{{ item.order_count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+        <p>No orders available.</p>
+        {% endif %}
+
+    </section>
+
+    <section class="chart-section">
+
+        <h2>Monthly Sales Analytics</h2>
+
+        {% if monthly_sales %}
+
+        <div style="position: relative; width: 100%; max-width: 800px; height: 350px;">
+            <canvas id="salesChart"></canvas>
+        </div>
+
+        {% else %}
+        <p>No completed sales available for the chart.</p>
+        {% endif %}
+
+    </section>
+
+    <br>
+
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+</div>
+
+<script id="sales-data" type="application/json">
+    {{ monthly_sales | tojson }}
+</script>
+
+<script>
+    const salesData = JSON.parse(
+        document.getElementById("sales-data").textContent
+    );
+
+    const labels = salesData.map(item => item.month);
+    const values = salesData.map(item => Number(item.monthly_sales));
+
+    const ctx = document.getElementById("salesChart");
+
+    if (ctx && salesData.length > 0) {
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Monthly Sales (₹)",
+                    data: values,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

@@ -106,6 +106,8 @@ def login():
     return render_template("login.html")
 
 
+
+
 @app.route("/dashboard")
 def dashboard():
 
@@ -120,7 +122,43 @@ def dashboard():
     cursor = connection.cursor(dictionary=True)
 
     try:
-        query = """
+        # Total Products
+        cursor.execute("""
+            SELECT COUNT(*) AS total_products
+            FROM products
+        """)
+        total_products = cursor.fetchone()["total_products"]
+
+        # Total Categories
+        cursor.execute("""
+            SELECT COUNT(*) AS total_categories
+            FROM categories
+        """)
+        total_categories = cursor.fetchone()["total_categories"]
+
+        # Total Suppliers
+        cursor.execute("""
+            SELECT COUNT(*) AS total_suppliers
+            FROM suppliers
+        """)
+        total_suppliers = cursor.fetchone()["total_suppliers"]
+
+        # Total Customers
+        cursor.execute("""
+            SELECT COUNT(*) AS total_customers
+            FROM customers
+        """)
+        total_customers = cursor.fetchone()["total_customers"]
+
+        # Total Orders
+        cursor.execute("""
+            SELECT COUNT(*) AS total_orders
+            FROM orders
+        """)
+        total_orders = cursor.fetchone()["total_orders"]
+
+        # Low Stock Products
+        cursor.execute("""
             SELECT
                 product_id,
                 product_name,
@@ -128,19 +166,41 @@ def dashboard():
                 stock_quantity,
                 minimum_stock
             FROM products
-            WHERE stock_quantity <= minimum_stock
+            WHERE stock_quantity > 0
+            AND stock_quantity <= minimum_stock
             ORDER BY stock_quantity ASC
-        """
+        """)
 
-        cursor.execute(query)
         low_stock_products = cursor.fetchall()
-
         low_stock_count = len(low_stock_products)
+
+        # Out of Stock Products
+        cursor.execute("""
+            SELECT
+                product_id,
+                product_name,
+                sku,
+                stock_quantity,
+                minimum_stock
+            FROM products
+            WHERE stock_quantity = 0
+            ORDER BY product_name ASC
+        """)
+
+        out_of_stock_products = cursor.fetchall()
+        out_of_stock_count = len(out_of_stock_products)
 
         return render_template(
             "dashboard.html",
+            total_products=total_products,
+            total_categories=total_categories,
+            total_suppliers=total_suppliers,
+            total_customers=total_customers,
+            total_orders=total_orders,
             low_stock_products=low_stock_products,
-            low_stock_count=low_stock_count
+            low_stock_count=low_stock_count,
+            out_of_stock_products=out_of_stock_products,
+            out_of_stock_count=out_of_stock_count
         )
 
     except Exception as error:
@@ -150,7 +210,6 @@ def dashboard():
     finally:
         cursor.close()
         connection.close()
-
 
 @app.route("/orders", methods=["GET", "POST"])
 def orders():
@@ -330,6 +389,81 @@ def view_order(order_id):
         cursor.close()
         connection.close()
 
+
+@app.route("/update-order-status/<int:order_id>", methods=["POST"])
+def update_order_status(order_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    new_status = request.form.get("order_status")
+
+    if new_status not in ["pending", "completed", "cancelled"]:
+        flash("Invalid order status!")
+        return redirect(url_for("orders"))
+
+    connection = get_db_connection()
+
+    if not connection:
+        flash("Database connection failed!")
+        return redirect(url_for("orders"))
+
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        connection.start_transaction()
+
+        cursor.execute(
+            "SELECT order_status FROM orders WHERE order_id = %s FOR UPDATE",
+            (order_id,)
+        )
+
+        order = cursor.fetchone()
+
+        if not order:
+            raise Exception("Order not found!")
+
+        old_status = order["order_status"]
+
+        if old_status == "cancelled" and new_status != "cancelled":
+            raise Exception("Cancelled orders cannot be reactivated!")
+
+        if old_status != "cancelled" and new_status == "cancelled":
+
+            cursor.execute("""
+                SELECT product_id, quantity
+                FROM order_items
+                WHERE order_id = %s
+            """, (order_id,))
+
+            items = cursor.fetchall()
+
+            for item in items:
+                cursor.execute("""
+                    UPDATE products
+                    SET stock_quantity = stock_quantity + %s
+                    WHERE product_id = %s
+                """, (item["quantity"], item["product_id"]))
+
+        cursor.execute("""
+            UPDATE orders
+            SET order_status = %s
+            WHERE order_id = %s
+        """, (new_status, order_id))
+
+        connection.commit()
+        flash("Order status updated successfully!")
+
+    except Exception as error:
+        connection.rollback()
+        print("Status Update Error:", error)
+        flash(str(error))
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    return redirect(url_for("view_order", order_id=order_id))
 @app.route("/logout")
 def logout():
     session.clear()
@@ -536,6 +670,129 @@ def delete_product(product_id):
         connection.close()
 
     return redirect(url_for("products"))
+
+
+@app.route("/restock_product/<int:product_id>", methods=["POST"])
+def restock_product(product_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    quantity = request.form.get("quantity", type=int)
+
+    if quantity is None or quantity <= 0:
+        flash("Please enter a valid restock quantity!", "danger")
+        return redirect(url_for("products"))
+
+    connection = get_db_connection()
+
+    if not connection:
+        flash("Database connection failed!", "danger")
+        return redirect(url_for("products"))
+
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        # Get current stock
+        cursor.execute("""
+            SELECT stock_quantity
+            FROM products
+            WHERE product_id = %s
+            FOR UPDATE
+        """, (product_id,))
+
+        product = cursor.fetchone()
+
+        if not product:
+            flash("Product not found!", "danger")
+            return redirect(url_for("products"))
+
+        previous_stock = product["stock_quantity"]
+        new_stock = previous_stock + quantity
+
+        # Update product stock
+        cursor.execute("""
+            UPDATE products
+            SET stock_quantity = %s
+            WHERE product_id = %s
+        """, (new_stock, product_id))
+
+        # Insert stock movement history
+        cursor.execute("""
+            INSERT INTO stock_movements
+            (product_id, previous_stock, quantity_added,
+             new_stock, user_id)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (
+            product_id,
+            previous_stock,
+            quantity,
+            new_stock,
+            session["user_id"]
+        ))
+
+        connection.commit()
+
+        flash("Stock updated and history saved successfully!", "success")
+
+    except Exception as error:
+        connection.rollback()
+        print("Restock Error:", error)
+        flash("Unable to update stock!", "danger")
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    return redirect(url_for("products"))
+@app.route("/stock_history")
+def stock_history():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+
+    if not connection:
+        flash("Database connection failed!", "danger")
+        return redirect(url_for("dashboard"))
+
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        cursor.execute("""
+            SELECT
+                sm.movement_id,
+                p.product_name,
+                p.sku,
+                sm.previous_stock,
+                sm.quantity_added,
+                sm.new_stock,
+                u.full_name,
+                sm.movement_date
+            FROM stock_movements sm
+            JOIN products p
+                ON sm.product_id = p.product_id
+            JOIN users u
+                ON sm.user_id = u.user_id
+            ORDER BY sm.movement_date DESC
+        """)
+
+        movements = cursor.fetchall()
+
+        return render_template(
+            "stock_history.html",
+            movements=movements
+        )
+
+    except Exception as error:
+        print("Stock History Error:", error)
+        flash("Unable to load stock history!", "danger")
+        return redirect(url_for("dashboard"))
+
+    finally:
+        cursor.close()
+        connection.close()
 @app.route("/categories", methods=["GET", "POST"])
 def categories():
 
@@ -1017,9 +1274,86 @@ def delete_customer(customer_id):
         connection.close()
 
     return redirect(url_for("customers"))
+@app.route("/reports")
+def reports():
 
-from flask import Flask
-import mysql.connector
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+
+    if not connection:
+        flash("Database connection failed!")
+        return redirect(url_for("dashboard"))
+
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        # Sales Summary
+        cursor.execute("""
+            SELECT
+                COUNT(*) AS total_orders,
+                COALESCE(SUM(total_amount), 0) AS total_sales
+            FROM orders
+            WHERE order_status = 'completed'
+        """)
+        sales_data = cursor.fetchone()
+
+        # Product Count
+        cursor.execute("""
+            SELECT COUNT(*) AS total_products
+            FROM products
+        """)
+        product_data = cursor.fetchone()
+
+        # Low Stock Count
+        cursor.execute("""
+            SELECT COUNT(*) AS low_stock_count
+            FROM products
+            WHERE stock_quantity <= minimum_stock
+        """)
+        low_stock_data = cursor.fetchone()
+
+        # Order Status Summary
+        cursor.execute("""
+            SELECT
+                order_status,
+                COUNT(*) AS order_count
+            FROM orders
+            GROUP BY order_status
+        """)
+        status_data = cursor.fetchall()
+
+        # Monthly Sales Analytics
+        cursor.execute("""
+            SELECT
+                DATE_FORMAT(order_date, '%Y-%m') AS month,
+                SUM(total_amount) AS monthly_sales
+            FROM orders
+            WHERE order_status = 'completed'
+            GROUP BY DATE_FORMAT(order_date, '%Y-%m')
+            ORDER BY month
+        """)
+        monthly_sales = cursor.fetchall()
+
+        return render_template(
+            "reports.html",
+            sales_data=sales_data,
+            product_data=product_data,
+            low_stock_data=low_stock_data,
+            status_data=status_data,
+            monthly_sales=monthly_sales
+        )
+
+    except Exception as error:
+        print("Reports Error:", error)
+        flash("Unable to load reports!")
+        return redirect(url_for("dashboard"))
+
+    finally:
+        cursor.close()
+        connection.close()
+
 
 
 if __name__ == "__main__":

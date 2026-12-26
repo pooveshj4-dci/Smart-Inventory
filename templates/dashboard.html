@@ -19,15 +19,24 @@
     <aside class="sidebar">
         <h2>SmartStock</h2>
 
-        <nav>
-            <a href="/dashboard" class="active">Dashboard</a>
-            <a href="#">Products</a>
-            <a href="#">Categories</a>
-            <a href="#">Suppliers</a>
-            <a href="#">Customers</a>
-            <a href="{{ url_for('orders') }}">Order Management</a>
-            <a href="#">Reports</a>
-        </nav>
+       
+<nav>
+    <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
+
+    <a href="{{ url_for('products') }}">Products</a>
+
+    <a href="{{ url_for('categories') }}">Categories</a>
+
+    <a href="{{ url_for('suppliers') }}">Suppliers</a>
+
+    <a href="{{ url_for('customers') }}">Customers</a>
+
+    <a href="{{ url_for('orders') }}">Order Management</a>
+
+    <a href="{{ url_for('reports') }}">Reports</a>
+
+    <a href="{{ url_for('stock_history') }}">Stock History</a>
+</nav>
 
         <a href="/logout" class="logout">Logout</a>
     </aside>
@@ -45,37 +54,87 @@
             </div>
         </header>
 
-        <section class="cards">
-            <div class="card">
-    <h3>Low Stock Products</h3>
-    <h1 style="color: #e74c3c;">
-        {{ low_stock_count }}
-    </h1>
-</div>
-            <div class="card">
-                <h3>Total Products</h3>
-                <h1>0</h1>
-            </div>
+       
+<section class="cards">
 
-            <div class="card">
-                <h3>Total Suppliers</h3>
-                <h1>0</h1>
-            </div>
+    <div class="card">
+        <h3>Total Products</h3>
+        <h1>{{ total_products }}</h1>
+    </div>
 
-            <div class="card">
-                <h3>Total Customers</h3>
-                <h1>0</h1>
-            </div>
+    <div class="card">
+        <h3>Total Categories</h3>
+        <h1>{{ total_categories }}</h1>
+    </div>
 
-            <div class="card">
-                <h3>Total Orders</h3>
-                <h1>0</h1>
-            </div>
+    <div class="card">
+        <h3>Total Suppliers</h3>
+        <h1>{{ total_suppliers }}</h1>
+    </div>
 
-        </section>
+    <div class="card">
+        <h3>Total Customers</h3>
+        <h1>{{ total_customers }}</h1>
+    </div>
+
+    <div class="card">
+        <h3>Total Orders</h3>
+        <h1>{{ total_orders }}</h1>
+    </div>
+
+    <div class="card">
+        <h3>Low Stock Products</h3>
+        <h1 style="color: #e74c3c;">
+            {{ low_stock_count }}
+        </h1>
+    </div>
+
+</section>
+
 <section class="chart-section">
 
-    <h2>Low Stock Alerts</h2>
+    <h2>Inventory Alerts</h2>
+
+    <!-- Out of Stock Alerts -->
+    <h3 style="color: #e74c3c;">Out of Stock Products</h3>
+
+    {% if out_of_stock_products %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>SKU</th>
+                <th>Available Stock</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for product in out_of_stock_products %}
+            <tr>
+                <td>{{ product.product_name }}</td>
+                <td>{{ product.sku }}</td>
+                <td>{{ product.stock_quantity }}</td>
+                <td style="color: #e74c3c; font-weight: bold;">
+                    Out of Stock
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+
+    <p style="color: green;">
+        No products are out of stock!
+    </p>
+
+    {% endif %}
+
+
+    <!-- Low Stock Alerts -->
+    <h3 style="color: #e67e22;">Low Stock Products</h3>
 
     {% if low_stock_products %}
 
@@ -97,7 +156,7 @@
                 <td>{{ product.sku }}</td>
                 <td>{{ product.stock_quantity }}</td>
                 <td>{{ product.minimum_stock }}</td>
-                <td style="color: #e74c3c;">
+                <td style="color: #e67e22; font-weight: bold;">
                     Low Stock
                 </td>
             </tr>
@@ -114,6 +173,7 @@
     {% endif %}
 
 </section>
+
         <section class="chart-section">
 
             <h2>Inventory Overview</h2>

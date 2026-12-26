@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stock History - SmartStock</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>SmartStock</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('products') }}">Products</a>
+            <a href="{{ url_for('categories') }}">Categories</a>
+            <a href="{{ url_for('suppliers') }}">Suppliers</a>
+            <a href="{{ url_for('customers') }}">Customers</a>
+            <a href="{{ url_for('orders') }}">Order Management</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            <a href="{{ url_for('stock_history') }}" class="active">Stock History</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Stock Movement History</h1>
+                <p>Track all product stock updates and restocking activities.</p>
+            </div>
+        </div>
+
+        <div class="chart-section">
+
+            <h2>Stock History Records</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product Name</th>
+                        <th>SKU</th>
+                        <th>Previous Stock</th>
+                        <th>Quantity Added</th>
+                        <th>New Stock</th>
+                        <th>Updated By</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for movement in movements %}
+                    <tr>
+                        <td>{{ movement.movement_id }}</td>
+                        <td>{{ movement.product_name }}</td>
+                        <td>{{ movement.sku }}</td>
+                        <td>{{ movement.previous_stock }}</td>
+                        <td style="color: green; font-weight: bold;">
+                            +{{ movement.quantity_added }}
+                        </td>
+                        <td>{{ movement.new_stock }}</td>
+                        <td>{{ movement.full_name }}</td>
+                        <td>{{ movement.movement_date }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align: center;">
+                            No stock movement history found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

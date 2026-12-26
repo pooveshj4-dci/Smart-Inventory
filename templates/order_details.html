@@ -16,6 +16,34 @@
     <p><strong>Customer:</strong> {{ order.customer_name or "Unknown Customer" }}</p>
     <p><strong>Order Date:</strong> {{ order.order_date }}</p>
     <p><strong>Status:</strong> {{ order.order_status }}</p>
+
+<h3>Update Order Status</h3>
+
+<form method="POST"
+      action="{{ url_for('update_order_status', order_id=order.order_id) }}">
+
+    <label>Select New Status:</label>
+
+    <select name="order_status" required>
+        <option value="pending"
+            {% if order.order_status == 'pending' %}selected{% endif %}>
+            Pending
+        </option>
+
+        <option value="completed"
+            {% if order.order_status == 'completed' %}selected{% endif %}>
+            Completed
+        </option>
+
+        <option value="cancelled"
+            {% if order.order_status == 'cancelled' %}selected{% endif %}>
+            Cancelled
+        </option>
+    </select>
+
+    <button type="submit">Update Status</button>
+
+</form>
     <p><strong>Total Amount:</strong> ₹{{ order.total_amount }}</p>
 
     <hr>
